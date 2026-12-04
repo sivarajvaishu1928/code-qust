@@ -1,0 +1,141 @@
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+body {
+	font-family: "Segoe UI", Arial, sans-serif;
+	background: linear-gradient(135deg, #0f172a, #312e81, #581c87);
+	color: #172554;
+	min-height: 100vh;
+}
+
+#loading-screen {
+	position: fixed;
+	inset: 0;
+	background: #101a35;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	z-index: 1000;
+	transition: opacity 1s ease;
+}
+
+.logo {
+	font-size: 65px;
+	font-weight: 800;
+	color: #ffffff;
+	letter-spacing: 8px;
+}
+
+.cap {
+	font-size: 45px;
+}
+
+#loading-screen p {
+	margin: 18px;
+	color: #c7d2fe;
+}
+
+.progress {
+	width: 260px;
+	height: 8px;
+	background: #334155;
+	border-radius: 20px;
+	overflow: hidden;
+}
+
+#progress-bar {
+	width: 0%;
+	height: 100%;
+	background: linear-gradient(90deg, #8b5cf6, #f5c66a);
+}
+
+#progress-text {
+	margin-top: 12px;
+	color: white;
+}
+
+#home {
+	padding: 30px 6%;
+	text-align: center;
+}
+
+header {
+	padding: 22px;
+	background: #101a35;
+	color: white;
+	border-radius: 16px;
+	font-size: 25px;
+	font-weight: bold;
+}
+
+h1 {
+	font-size: clamp(32px, 5vw, 48px);
+	margin: 50px 0 18px;
+	color: #172554;
+}
+
+.description {
+	color: #64748b;
+	margin-bottom: 40px;
+	font-size: 17px;
+}
+
+.cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+	gap: 24px;
+	max-width: 1100px;
+	margin: auto;
+}
+
+.card {
+	padding: 32px 24px;
+	background: white;
+	border: 1px solid #e2e8f0;
+	border-radius: 18px;
+	box-shadow: 0 8px 25px rgba(15, 23, 42, 0.06);
+	transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.card:hover {
+	transform: translateY(-6px);
+	box-shadow: 0 15px 35px rgba(15, 23, 42, 0.12);
+}
+
+.card h2 {
+	margin-bottom: 14px;
+	color: #4338ca;
+}
+
+.card p {
+	color: #64748b;
+	line-height: 1.7;
+}
+
+button {
+	background: #4338ca;
+	color: white;
+	border: none;
+	border-radius: 10px;
+	padding: 12px 22px;
+	cursor: pointer;
+	font-weight: 600;
+}
+
+button:hover {
+	background: #312e81;
+}
+
+@media (max-width: 600px) {
+	#home {
+		padding: 20px 5%;
+	}
+
+	header {
+		font-size: 21px;
+	}
+}

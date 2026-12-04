@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b18">
+  <title>BRAIN BATTLE - 1 vs 1 | CODE QUEST</title>
+  <script>
+  document.documentElement.classList.add("auth-pending");
+  window.authGuardFallback = window.setTimeout(() => {
+    if (!document.documentElement.classList.contains("auth-pending")) return;
+    document.documentElement.classList.remove("auth-pending");
+  }, 10000);
+  </script>
+  <style>.auth-pending body { visibility: hidden; }</style>
+  <script type="module" src="auth-guard.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080b18;
+      --panel: #11162a;
+      --panel2: #171d35;
+      --purple: #a855f7;
+      --blue: #38bdf8;
+      --text: #f4f5ff;
+      --muted: #a4acc7;
+      --border: #282f4c;
+      --green: #4ade80;
+      --red: #fb7185;
+      --gold: #f5c66a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(168,85,247,.15), transparent 28%),
+        radial-gradient(circle at 85% 20%, rgba(56,189,248,.12), transparent 24%),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .site-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px max(5%, calc((100% - 1120px)/2));
+      border-bottom: 1px solid var(--border);
+      background: rgba(12,16,32,.92);
+    }
+    .logo { color: var(--text); font-size: 21px; font-weight: 900; letter-spacing: 1px; text-decoration: none; }
+    .logo span { color: var(--blue); }
+    .back-link { color: var(--muted); text-decoration: none; }
+    .back-link:hover { color: var(--blue); }
+    main { width: min(1120px, calc(100% - 32px)); margin: 28px auto 60px; }
+    .screen { display: none; }
+    .screen.active { display: block; animation: screenIn .35s ease; }
+    @keyframes screenIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .hero, .battle-shell, .result-shell, .review-shell, .pass-screen {
+      border: 1px solid #34315e;
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(20,25,50,.98), rgba(14,18,38,.98));
+      box-shadow: 0 24px 70px rgba(0,0,0,.28);
+    }
+    .hero { text-align: center; padding: clamp(28px,6vw,54px); }
+    .eyebrow { color: var(--blue); font-size: 12px; font-weight: 900; letter-spacing: 2.5px; text-transform: uppercase; }
+    h1 { margin: 12px 0 8px; font-size: clamp(38px,8vw,68px); line-height: 1; }
+    h1 span { color: var(--purple); }
+    .tagline { margin: 10px auto 28px; color: var(--muted); }
+    .registration-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 760px; margin: 0 auto; }
+    .player-input-card {
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: rgba(8,13,28,.72);
+      text-align: left;
+    }
+    .player-input-card.player-one { border-top: 3px solid var(--blue); }
+    .player-input-card.player-two { border-top: 3px solid var(--purple); }
+    label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 13px; font-weight: 800; }
+    input {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px;
+      border: 1px solid #3a4261;
+      border-radius: 10px;
+      background: #090d1c;
+      color: var(--text);
+    }
+    input:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    .personal-best { min-height: 18px; margin-top: 9px; color: var(--gold); font-size: 12px; }
+    .primary, .secondary, .answer-button {
+      border: 0;
+      border-radius: 10px;
+      padding: 13px 18px;
+      font-weight: 800;
+    }
+    .primary { background: linear-gradient(100deg,var(--blue),#a78bfa); color: #080b18; }
+    .secondary { border: 1px solid #3b4568; background: #242b48; color: var(--text); }
+    .start-button { min-width: 220px; margin-top: 22px; }
+    .validation { min-height: 22px; margin: 12px 0 0; color: #fecaca; }
+    .battle-shell { overflow: hidden; }
+    .battle-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+    .battle-player { display: flex; flex-direction: column; }
+    .battle-player:last-child { text-align: right; }
+    .battle-player strong { font-size: clamp(15px,3vw,20px); }
+    .battle-player small { color: var(--muted); margin-top: 3px; }
+    .score { color: var(--gold); font-size: 28px; font-weight: 900; }
+    .turn-pill { padding: 7px 12px; border: 1px solid #405079; border-radius: 99px; background: #202b48; color: #ddd6fe; font-size: 12px; font-weight: 900; text-align: center; }
+    .progress-row { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; padding: 18px 20px 8px; }
+    .progress-row strong { color: var(--muted); font-size: 13px; }
+    .progress-track, .timer-track { overflow: hidden; height: 8px; border-radius: 99px; background: #292f49; }
+    .progress-track div, .timer-track div { width: 0; height: 100%; transition: width .25s ease; }
+    .progress-track { grid-column: 1/-1; }
+    .progress-track div { background: linear-gradient(90deg,var(--purple),var(--blue)); }
+    .timer-track div { background: linear-gradient(90deg,var(--green),var(--gold),var(--red)); }
+    .timer-track { margin: 0 20px 18px; }
+    .timer-track.danger div { background: var(--red); }
+    .question-area { max-width: 820px; margin: 0 auto; padding: 20px 20px 30px; }
+    .category { display: inline-block; margin-bottom: 10px; padding: 6px 10px; border-radius: 7px; background: #252042; color: #c4b5fd; font-size: 12px; font-weight: 800; }
+    .question-area h2 { min-height: 64px; margin: 8px 0 18px; font-size: clamp(21px,4vw,32px); line-height: 1.35; }
+    .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .answer-button {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 62px;
+      border: 1px solid #3a4261;
+      background: #171d35;
+      color: var(--text);
+      text-align: left;
+      transition: .18s ease;
+    }
+    .answer-button:hover { transform: translateY(-2px); border-color: var(--blue); background: #1d2745; }
+    .answer-button.selected { border: 2px solid var(--blue); background: rgba(56,189,248,.12); box-shadow: 0 0 22px rgba(56,189,248,.12); }
+    .answer-letter { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 8px; background: #252042; color: #ddd6fe; }
+    .submit-row { display: flex; justify-content: flex-end; margin-top: 18px; }
+    .submit-row button { min-width: 190px; }
+    .pass-screen { padding: clamp(28px,7vw,70px); text-align: center; }
+    .pass-icon { font-size: 72px; animation: phoneBounce 1.2s infinite ease-in-out; }
+    @keyframes phoneBounce { 50% { transform: translateY(-8px) rotate(-4deg); } }
+    .pass-screen h2 { margin: 12px 0 8px; font-size: clamp(28px,6vw,44px); }
+    .pass-screen p { color: var(--muted); }
+    .result-shell { position: relative; overflow: hidden; padding: clamp(22px,5vw,42px); text-align: center; }
+    .winner-area { position: relative; z-index: 2; }
+    .trophy { font-size: 82px; filter: drop-shadow(0 12px 20px rgba(245,198,106,.25)); animation: trophyPop 1s ease both, trophyFloat 2s 1s infinite ease-in-out; }
+    @keyframes trophyPop { from { transform: scale(.2) rotate(-20deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+    @keyframes trophyFloat { 50% { transform: translateY(-8px) rotate(3deg); } }
+    .winner-name { margin: 8px 0 4px; color: var(--gold); font-size: clamp(28px,6vw,48px); }
+    .score-comparison { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 24px 0; }
+    .result-card { padding: 18px; border: 1px solid var(--border); border-radius: 16px; background: #0d1326; text-align: left; }
+    .result-card.player-one { border-top: 3px solid var(--blue); }
+    .result-card.player-two { border-top: 3px solid var(--purple); }
+    .result-card h3 { margin: 0 0 14px; }
+    .result-card dl { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 0; }
+    .result-card dt { color: var(--muted); }
+    .result-card dd { margin: 0; font-weight: 900; }
+    .result-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+    .review-shell { padding: 20px; }
+    .review-shell h2 { text-align: center; }
+    .review-list { display: grid; gap: 12px; margin-top: 18px; }
+    .review-item { padding: 16px; border: 1px solid var(--border); border-radius: 14px; background: #0d1326; }
+    .review-item h3 { margin: 0 0 10px; font-size: 16px; }
+    .review-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .review-answer { padding: 10px; border-radius: 9px; background: #151b31; }
+    .status.correct { border-left: 4px solid var(--green); }
+    .status.wrong { border-left: 4px solid var(--red); }
+    .status.unanswered { border-left: 4px solid #64748b; }
+    .confetti { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+    .confetti i { position: absolute; top: -20px; width: 9px; height: 16px; animation: fall 2.8s linear infinite; }
+    @keyframes fall { to { transform: translateY(620px) rotate(720deg); } }
+    @media (max-width: 650px) {
+      main { width: min(100% - 20px,1120px); margin-top: 12px; }
+      .registration-grid, .answers, .score-comparison, .review-grid { grid-template-columns: 1fr; }
+      .battle-header { grid-template-columns: 1fr 1fr; }
+      .turn-pill { grid-column: 1/-1; grid-row: 1; }
+      .battle-player:first-child { grid-row: 2; }
+      .battle-player:last-child { grid-row: 2; }
+      .question-area h2 { min-height: auto; }
+      .submit-row button { width: 100%; }
+      .site-header { padding: 14px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="logo" href="index%20backup.html#games">CODE <span>QUEST</span></a>
+    <a class="back-link" href="index%20backup.html#games">← Back to Games</a>
+  </header>
+  <main>
+    <section id="registrationScreen" class="screen active">
+      <div class="hero">
+        <p class="eyebrow">1 VS 1 Multiplayer Quiz</p>
+        <h1>BRAIN <span>BATTLE</span></h1>
+        <p class="tagline">Challenge Your Friend. Test Your Knowledge. Become The Champion!</p>
+        <div class="registration-grid">
+          <div class="player-input-card player-one">
+            <label for="player1Name">Player 1 name</label>
+            <input id="player1Name" maxlength="30" placeholder="Enter Player 1 name" autocomplete="off">
+            <div class="personal-best" id="player1Best"></div>
+          </div>
+          <div class="player-input-card player-two">
+            <label for="player2Name">Player 2 name</label>
+            <input id="player2Name" maxlength="30" placeholder="Enter Player 2 name" autocomplete="off">
+            <div class="personal-best" id="player2Best"></div>
+          </div>
+        </div>
+        <button id="startButton" class="primary start-button" type="button">START BATTLE</button>
+        <p id="validation" class="validation" role="alert"></p>
+      </div>
+    </section>
+
+    <section id="battleScreen" class="screen">
+      <div class="battle-shell">
+        <div class="battle-header">
+          <div class="battle-player">
+            <strong id="battlePlayer1">Player 1</strong>
+            <small>Streak: <span id="streak1">0</span></small>
+            <span class="score" id="score1">0</span>
+          </div>
+          <div class="turn-pill" id="turnPill">PLAYER 1'S TURN</div>
+          <div class="battle-player">
+            <strong id="battlePlayer2">Player 2</strong>
+            <small>Streak: <span id="streak2">0</span></small>
+            <span class="score" id="score2">0</span>
+          </div>
+        </div>
+        <div class="progress-row">
+          <strong id="questionProgress">Question 1/10</strong>
+          <strong id="timerText">20 seconds</strong>
+          <div class="progress-track" role="progressbar" aria-label="Question progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="1"><div id="questionProgressBar"></div></div>
+        </div>
+        <div class="timer-track" id="timerTrack" role="timer" aria-live="polite"><div id="timerBar"></div></div>
+        <div class="question-area">
+          <span class="category" id="questionCategory"></span>
+          <h2 id="questionText"></h2>
+          <div id="answerButtons" class="answers"></div>
+          <div class="submit-row"><button id="submitAnswer" class="primary" type="button" disabled>SUBMIT ANSWER</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="passScreen" class="screen">
+      <div class="pass-screen">
+        <div class="pass-icon">📱</div>
+        <p class="eyebrow">Turn complete</p>
+        <h2>Pass the Phone to <span id="nextPlayerName">Player 2</span></h2>
+        <p>Keep the answer hidden and let the next player get ready.</p>
+        <button id="readyButton" class="primary" type="button">READY</button>
+      </div>
+    </section>
+
+    <section id="resultsScreen" class="screen">
+      <div class="result-shell" id="resultShell">
+        <div id="confetti" class="confetti"></div>
+        <div class="winner-area">
+          <div class="trophy" id="trophy">🏆</div>
+          <p class="eyebrow" id="winnerKicker">Battle complete</p>
+          <h2 class="winner-name" id="winnerName"></h2>
+          <div class="score-comparison" id="scoreComparison"></div>
+          <div class="result-actions">
+            <button id="reviewButton" class="secondary" type="button">VIEW ANSWER REVIEW</button>
+            <button id="playAgainButton" class="primary" type="button">PLAY AGAIN</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="reviewScreen" class="screen">
+      <div class="review-shell">
+        <p class="eyebrow" style="text-align:center">Answer review</p>
+        <h2>Battle Breakdown</h2>
+        <div id="reviewList" class="review-list"></div>
+        <div class="result-actions" style="margin-top:16px">
+          <button id="backToResults" class="secondary" type="button">BACK TO RESULTS</button>
+          <button id="reviewPlayAgain" class="primary" type="button">PLAY AGAIN</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const questionBank = [
+      { category:"Computer Fundamentals", question:"Which device is called the brain of a computer?", options:["Monitor","CPU","Keyboard","Printer"], answer:"CPU" },
+      { category:"Computer Fundamentals", question:"Which memory is temporary and is cleared when the computer restarts?", options:["RAM","Hard disk","SSD","ROM"], answer:"RAM" },
+      { category:"Computer Fundamentals", question:"What is the main function of an operating system?", options:["Create only documents","Manage hardware and software","Increase screen brightness","Send printed pages"], answer:"Manage hardware and software" },
+      { category:"Programming Basics", question:"What is an algorithm?", options:["A step-by-step solution","A broken program","A monitor type","A computer virus"], answer:"A step-by-step solution" },
+      { category:"Programming Basics", question:"Which data type is used to store true or false?", options:["Integer","Boolean","String","Float"], answer:"Boolean" },
+      { category:"Programming Basics", question:"What is a loop used for?", options:["Repeating instructions","Deleting a computer","Changing network speed","Stopping the CPU"], answer:"Repeating instructions" },
+      { category:"Python Basics", question:"Which keyword starts a Python conditional statement?", options:["if","repeat","choose","when"], answer:"if" },
+      { category:"Python Basics", question:"Which function displays text in Python?", options:["show()","print()","display()","write()"], answer:"print()" },
+      { category:"Python Basics", question:"Which symbol is used to comment a single line in Python?", options:["//","#","<!--","%%"], answer:"#"},
+      { category:"Networking Basics", question:"What does IP stand for?", options:["Internet Protocol","Internal Process","Information Port","Instant Program"], answer:"Internet Protocol" },
+      { category:"Networking Basics", question:"Which device connects a local network to the internet?", options:["Router","Keyboard","Scanner","Monitor"], answer:"Router" },
+      { category:"Networking Basics", question:"What is a network?", options:["A group of connected devices","One keyboard","A file format","A programming language"], answer:"A group of connected devices" },
+      { category:"Database Basics", question:"What is SQL mainly used for?", options:["Editing images","Managing databases","Drawing networks","Printing text"], answer:"Managing databases" },
+      { category:"Database Basics", question:"Which database object is organized in rows and columns?", options:["Table","Loop","Router","Variable"], answer:"Table" },
+      { category:"Database Basics", question:"Which key uniquely identifies a record in a table?", options:["Primary key","Password key","Function key","Network key"], answer:"Primary key" }
+    ];
+
+    const categories = ["Computer Fundamentals","Programming Basics","Python Basics","Networking Basics","Database Basics"];
+    let playerNames = ["",""];
+    let battleQuestions = [];
+    let questionIndex = 0;
+    let currentPlayer = 0;
+    let selectedAnswer = null;
+    let submitted = false;
+    let timeLeft = 20;
+    let timerId = null;
+    let answers = [{},{}];
+    let scores = [0,0];
+    let streaks = [0,0];
+    let currentRoundStreak = [0,0];
+
+    const screens = {
+      registration: document.getElementById("registrationScreen"),
+      battle: document.getElementById("battleScreen"),
+      pass: document.getElementById("passScreen"),
+      results: document.getElementById("resultsScreen"),
+      review: document.getElementById("reviewScreen")
+    };
+
+    function showScreen(name) {
+      Object.values(screens).forEach(screen => screen.classList.remove("active"));
+      screens[name].classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getPersonalBest(name) {
+      if (!name) return 0;
+      try { return Number(JSON.parse(localStorage.getItem("brainBattleBest") || "{}")[name.trim().toLowerCase()] || 0); }
+      catch { return 0; }
+    }
+
+    function setPersonalBests() {
+      const name1 = document.getElementById("player1Name").value.trim();
+      const name2 = document.getElementById("player2Name").value.trim();
+      document.getElementById("player1Best").textContent = name1 ? `Personal best: ${getPersonalBest(name1)} points` : "";
+      document.getElementById("player2Best").textContent = name2 ? `Personal best: ${getPersonalBest(name2)} points` : "";
+    }
+
+    function savePersonalBest(name, score) {
+      if (!name) return;
+      let bests = {};
+      try { bests = JSON.parse(localStorage.getItem("brainBattleBest") || "{}"); } catch {}
+      const key = name.trim().toLowerCase();
+      bests[key] = Math.max(Number(bests[key] || 0), score);
+      localStorage.setItem("brainBattleBest", JSON.stringify(bests));
+    }
+
+    document.getElementById("player1Name").addEventListener("input", setPersonalBests);
+    document.getElementById("player2Name").addEventListener("input", setPersonalBests);
+
+    function shuffle(items) {
+      const copy = [...items];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function createRoundQuestions() {
+      const round = [];
+      categories.forEach(category => {
+        const choices = shuffle(questionBank.filter(item => item.category === category)).slice(0,2);
+        round.push(...choices);
+      });
+      return shuffle(round).slice(0,10);
+    }
+
+    document.getElementById("startButton").addEventListener("click", () => {
+      const name1 = document.getElementById("player1Name").value.trim();
+      const name2 = document.getElementById("player2Name").value.trim();
+      const validation = document.getElementById("validation");
+      if (!name1 || !name2) {
+        validation.textContent = "Enter a name for both players.";
+        return;
+      }
+      if (name1.toLowerCase() === name2.toLowerCase()) {
+        validation.textContent = "Player names must be different.";
+        return;
+      }
+      validation.textContent = "";
+      playerNames = [name1, name2];
+      battleQuestions = createRoundQuestions();
+      questionIndex = 0;
+      currentPlayer = 0;
+      scores = [0,0];
+      streaks = [0,0];
+      answers = [{},{}];
+      document.getElementById("battlePlayer1").textContent = name1;
+      document.getElementById("battlePlayer2").textContent = name2;
+      showScreen("battle");
+      renderQuestion();
+    });
+
+    function renderQuestion() {
+      clearInterval(timerId);
+      submitted = false;
+      selectedAnswer = null;
+      timeLeft = 20;
+      const question = battleQuestions[questionIndex];
+      document.getElementById("turnPill").textContent = `${playerNames[currentPlayer].toUpperCase()}'S TURN`;
+      document.getElementById("questionProgress").textContent = `Question ${questionIndex + 1}/10`;
+      document.getElementById("questionProgressBar").style.width = `${((questionIndex + 1) / 10) * 100}%`;
+      const progress = document.querySelector(".progress-track");
+      progress.setAttribute("aria-valuenow", String(questionIndex + 1));
+      document.getElementById("questionCategory").textContent = question.category;
+      document.getElementById("questionText").textContent = question.question;
+      document.getElementById("answerButtons").innerHTML = shuffle(question.options).map((option,index) => `
+        <button class="answer-button" type="button" data-answer="${option.replaceAll('"',"&quot;")}">
+          <span class="answer-letter">${String.fromCharCode(65 + index)}</span>
+          <span>${option}</span>
+        </button>`).join("");
+      document.querySelectorAll(".answer-button").forEach(button => {
+        button.addEventListener("click", () => {
+          if (submitted) return;
+          document.querySelectorAll(".answer-button").forEach(item => item.classList.remove("selected"));
+          button.classList.add("selected");
+          selectedAnswer = button.dataset.answer;
+          document.getElementById("submitAnswer").disabled = false;
+        });
+      });
+      document.getElementById("submitAnswer").disabled = true;
+      updateScoreboard();
+      updateTimer();
+      timerId = setInterval(() => {
+        timeLeft--;
+        updateTimer();
+        if (timeLeft <= 0) submitAnswer(null, true);
+      }, 1000);
+    }
+
+    function updateTimer() {
+      document.getElementById("timerText").textContent = `${timeLeft} second${timeLeft === 1 ? "" : "s"}`;
+      const percent = (timeLeft / 20) * 100;
+      document.getElementById("timerBar").style.width = `${percent}%`;
+      document.getElementById("timerTrack").classList.toggle("danger", timeLeft <= 5);
+    }
+
+    function updateScoreboard() {
+      document.getElementById("score1").textContent = scores[0];
+      document.getElementById("score2").textContent = scores[1];
+      document.getElementById("streak1").textContent = streaks[0];
+      document.getElementById("streak2").textContent = streaks[1];
+    }
+
+    document.getElementById("submitAnswer").addEventListener("click", () => {
+      if (selectedAnswer !== null) submitAnswer(selectedAnswer, false);
+    });
+
+    function submitAnswer(answer, timedOut) {
+      if (submitted) return;
+      submitted = true;
+      clearInterval(timerId);
+      document.getElementById("submitAnswer").disabled = true;
+      const question = battleQuestions[questionIndex];
+      const isCorrect = !timedOut && answer === question.answer;
+      answers[currentPlayer][questionIndex] = timedOut ? null : answer;
+      if (isCorrect) {
+        scores[currentPlayer] += 10;
+        streaks[currentPlayer]++;
+      } else {
+        streaks[currentPlayer] = 0;
+      }
+      updateScoreboard();
+
+      if (currentPlayer === 0) {
+        document.getElementById("nextPlayerName").textContent = playerNames[1];
+        showScreen("pass");
+        currentPlayer = 1;
+      } else {
+        currentPlayer = 0;
+        questionIndex++;
+        if (questionIndex >= battleQuestions.length) showResults();
+        else renderQuestion();
+      }
+    }
+
+    document.getElementById("readyButton").addEventListener("click", () => {
+      showScreen("battle");
+      renderQuestion();
+    });
+
+    function answerStats(playerIndex) {
+      let correct = 0, wrong = 0, unanswered = 0;
+      battleQuestions.forEach((question,index) => {
+        const selected = answers[playerIndex][index];
+        if (selected == null) unanswered++;
+        else if (selected === question.answer) correct++;
+        else wrong++;
+      });
+      return { correct, wrong, unanswered };
+    }
+
+    function showResults() {
+      clearInterval(timerId);
+      savePersonalBest(playerNames[0], scores[0]);
+      savePersonalBest(playerNames[1], scores[1]);
+      showScreen("results");
+      const stats1 = answerStats(0);
+      const stats2 = answerStats(1);
+      let winnerTitle;
+      if (scores[0] === scores[1]) {
+        winnerTitle = "IT'S A TIE!";
+        document.getElementById("trophy").textContent = "🤝";
+        document.getElementById("winnerName").textContent = "IT'S A TIE!";
+      } else {
+        const winnerIndex = scores[0] > scores[1] ? 0 : 1;
+        winnerTitle = `${playerNames[winnerIndex]} is the Champion!`;
+        document.getElementById("trophy").textContent = "🏆";
+        document.getElementById("winnerName").textContent = winnerTitle;
+      }
+      document.getElementById("winnerKicker").textContent = scores[0] === scores[1] ? "Equal skills. Epic battle." : "Winner announcement";
+      document.getElementById("scoreComparison").innerHTML = `
+        <article class="result-card player-one">
+          <h3>${escapeHtml(playerNames[0])}</h3>
+          <dl><dt>Correct answers</dt><dd>${stats1.correct}</dd><dt>Wrong answers</dt><dd>${stats1.wrong}</dd><dt>Unanswered</dt><dd>${stats1.unanswered}</dd><dt>Total points</dt><dd>${scores[0]}</dd></dl>
+        </article>
+        <article class="result-card player-two">
+          <h3>${escapeHtml(playerNames[1])}</h3>
+          <dl><dt>Correct answers</dt><dd>${stats2.correct}</dd><dt>Wrong answers</dt><dd>${stats2.wrong}</dd><dt>Unanswered</dt><dd>${stats2.unanswered}</dd><dt>Total points</dt><dd>${scores[1]}</dd></dl>
+        </article>`;
+      createConfetti(scores[0] !== scores[1]);
+    }
+
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#039;"
+      })[character]);
+    }
+
+    function createConfetti(enabled) {
+      const container = document.getElementById("confetti");
+      container.innerHTML = "";
+      if (!enabled) return;
+      const colors = ["#38bdf8","#a855f7","#4ade80","#f5c66a","#fb7185"];
+      for (let i=0;i<55;i++) {
+        const piece = document.createElement("i");
+        piece.style.left = `${Math.random()*100}%`;
+        piece.style.background = colors[i % colors.length];
+        piece.style.animationDelay = `${Math.random()*2}s`;
+        piece.style.animationDuration = `${2+Math.random()*2}s`;
+        container.appendChild(piece);
+      }
+    }
+
+    document.getElementById("reviewButton").addEventListener("click", showReview);
+    document.getElementById("backToResults").addEventListener("click", () => showScreen("results"));
+    document.getElementById("playAgainButton").addEventListener("click", startAgain);
+    document.getElementById("reviewPlayAgain").addEventListener("click", startAgain);
+
+    function showReview() {
+      showScreen("review");
+      document.getElementById("reviewList").innerHTML = battleQuestions.map((question,index) => {
+        const selected1 = answers[0][index];
+        const selected2 = answers[1][index];
+        const status1 = selected1 == null ? "unanswered" : selected1 === question.answer ? "correct" : "wrong";
+        const status2 = selected2 == null ? "unanswered" : selected2 === question.answer ? "correct" : "wrong";
+        return `
+          <article class="review-item">
+            <h3>Q${index+1}. ${escapeHtml(question.question)}</h3>
+            <p><strong>Correct answer:</strong> ${escapeHtml(question.answer)}</p>
+            <div class="review-grid">
+              <div class="review-answer status ${status1}">
+                <strong>${escapeHtml(playerNames[0])}:</strong>
+                ${selected1 == null ? "Unanswered" : escapeHtml(selected1)} · ${status1 === "correct" ? "Correct" : status1 === "wrong" ? "Wrong" : "Unanswered"}
+              </div>
+              <div class="review-answer status ${status2}">
+                <strong>${escapeHtml(playerNames[1])}:</strong>
+                ${selected2 == null ? "Unanswered" : escapeHtml(selected2)} · ${status2 === "correct" ? "Correct" : status2 === "wrong" ? "Wrong" : "Unanswered"}
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    function startAgain() {
+      clearInterval(timerId);
+      document.getElementById("player1Name").value = playerNames[0];
+      document.getElementById("player2Name").value = playerNames[1];
+      setPersonalBests();
+      showScreen("registration");
+    }
+
+    setPersonalBests();
+  </script>
+</body>
+</html>

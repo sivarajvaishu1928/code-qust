@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b18">
+<title>Sign in | CODE QUEST</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #080b18;
+  --panel: #11162a;
+  --text: #f4f5ff;
+  --muted: #a4acc7;
+  --border: #282f4c;
+  --blue: #38bdf8;
+  --purple: #a855f7;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  display: grid;
+  min-height: 100vh;
+  margin: 0;
+  padding: 24px;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at 80% 10%, rgb(168 85 247 / 15%), transparent 40%),
+    var(--bg);
+  color: var(--text);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+button, input { font: inherit; }
+button { cursor: pointer; }
+
+.auth-card {
+  width: min(460px, 100%);
+  padding: clamp(22px, 5vw, 36px);
+  border: 1px solid #34315e;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #141a30, #0f1426);
+  box-shadow: 0 24px 70px rgb(0 0 0 / 28%);
+}
+
+.logo {
+  display: inline-block;
+  margin-bottom: 28px;
+  color: var(--text);
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-decoration: none;
+}
+
+.logo span { color: var(--blue); }
+
+.eyebrow {
+  margin-bottom: 9px;
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+h1 {
+  margin: 0 0 9px;
+  font-size: clamp(28px, 6vw, 36px);
+}
+
+.intro {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.mode-button {
+  padding: 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #0c1020;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+form[hidden] { display: none; }
+
+label {
+  display: block;
+  margin: 15px 0 7px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+input {
+  width: 100%;
+  min-height: 45px;
+  padding: 11px 12px;
+  border: 1px solid #3a4261;
+  border-radius: 9px;
+  background: #090d1c;
+  color: var(--text);
+}
+
+input::placeholder { color: #7882a0; }
+
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.primary {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 18px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(100deg, var(--blue), #a78bfa);
+  color: #080b18;
+  font-weight: 800;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.mode-button {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.text-button {
+  display: block;
+  margin: 14px auto 0;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font-size: 13px;
+}
+
+.status {
+  min-height: 24px;
+  margin: 14px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.status.error { color: var(--muted); }
+.status.success { color: #86efac; }
+
+.return-link {
+  display: block;
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  text-decoration: none;
+}
+
+.return-link:hover { color: var(--blue); }
+
+@media (max-width: 420px) {
+  body { padding: 14px; }
+  .auth-card { border-radius: 16px; }
+}
+</style>
+</head>
+<body>
+<main class="auth-card">
+  <a class="logo" href="index%20backup.html#home">CODE <span>QUEST</span></a>
+  <p class="eyebrow">YOUR LEARNING ADVENTURE</p>
+  <h1>Welcome back</h1>
+  <p class="intro">Sign in with your email and password.</p>
+
+  <section id="emailPanel">
+    <form id="emailForm">
+      <label for="email">Email address</label>
+      <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" minlength="6" placeholder="At least 6 characters" required>
+      <button id="emailSubmit" class="primary" type="submit">Sign in with email</button>
+    </form>
+    <button id="emailMode" class="mode-button" type="button">New here? Create an account</button>
+    <button id="resetPassword" class="text-button" type="button">Forgot your password?</button>
+  </section>
+
+  <p id="authStatus" class="status" role="status" aria-live="polite"></p>
+  <a class="return-link" href="index%20backup.html#home">← Back to CODE QUEST</a>
+</main>
+<script>
+window.authPageReady = false;
+window.authPageFallback = window.setTimeout(() => {
+  if (!window.authPageReady) {
+    const status = document.getElementById("authStatus");
+    status.classList.add("error");
+    status.textContent = window.location.protocol === "file:"
+      ? "Firebase sign-in needs a local web server or an HTTPS website. Open this site using localhost or its deployed HTTPS address."
+      : "Firebase sign-in could not load. Check your internet connection and Firebase setup, then reload.";
+  }
+}, 8000);
+</script>
+<script type="module" src="auth-page.js"></script>
+</body>
+</html>

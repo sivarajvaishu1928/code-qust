@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Course Lesson | Code Quest</title>
+  <script>
+  document.documentElement.classList.add("auth-pending");
+  window.authGuardFallback = window.setTimeout(() => {
+    if (!document.documentElement.classList.contains("auth-pending")) return;
+    document.documentElement.classList.remove("auth-pending");
+    document.body.innerHTML = '<main style="max-width:560px;margin:12vh auto;padding:24px;color:#f4f5ff;font:16px/1.6 Arial,sans-serif"><h1>Sign-in verification could not load</h1><p>Open CODE QUEST on localhost or its deployed HTTPS address, and check your connection to Firebase.</p><a style="color:#38bdf8" href="login.html">Open sign in</a></main>';
+  }, 10000);
+  </script>
+  <style>.auth-pending body { visibility: hidden; }</style>
+  <script type="module" src="auth-guard.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080b18;
+      --panel: #11162a;
+      --text: #f4f5ff;
+      --muted: #a4acc7;
+      --border: #282f4c;
+      --blue: #38bdf8;
+      --purple: #a855f7;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.6 Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    main {
+      width: min(960px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 30px 0 60px;
+    }
+
+    a { color: var(--blue); }
+
+    .back-link { display: inline-block; margin-bottom: 22px; }
+
+    .lesson {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--panel);
+    }
+
+    .video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #080d1f;
+    }
+
+    iframe { width: 100%; height: 100%; border: 0; }
+    .video-link {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      color: var(--text);
+      text-decoration: none;
+    }
+    .video-link img { width: 100%; height: 100%; object-fit: cover; }
+    .video-link span {
+      position: absolute;
+      inset: auto 0 0;
+      padding: 14px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, .85));
+      text-align: center;
+      font-weight: 750;
+    }
+    .content { padding: 24px; }
+    .video-help { margin: 0; padding: 14px 24px 0; }
+    .video-help p { margin-bottom: 10px; }
+    .video-alternate { display: inline-block; margin-left: 10px; }
+    .watch-link {
+      display: inline-block;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #202440;
+      color: var(--text);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .watch-link[hidden] { display: none; }
+
+    .lesson.text-only-lesson {
+      border-color: #354064;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .28);
+    }
+
+    .text-only-lesson .content { padding: 32px; }
+    .text-only-lesson .tag {
+      background: rgba(56, 189, 248, .12);
+      color: #7dd3fc;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .text-only-lesson h1 {
+      margin-top: 16px;
+      font-size: clamp(30px, 5vw, 44px);
+      letter-spacing: -.035em;
+    }
+    .text-only-lesson #description {
+      max-width: 680px;
+      font-size: 17px;
+    }
+    .text-only-lesson #topics {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 24px;
+      padding-left: 20px;
+    }
+    .offline-guide {
+      padding: 30px 32px;
+      border-bottom: 1px solid var(--border);
+      background: radial-gradient(ellipse at 90% 0, rgba(56, 189, 248, .1), transparent 48%), #0d1325;
+    }
+    .guide-eyebrow {
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .offline-guide h2 { margin: 6px 0 8px; font-size: 25px; }
+    .guide-intro { max-width: 700px; margin: 0; }
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .concept-card, .practice-card {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(17, 22, 42, .88);
+    }
+    .concept-card h3, .practice-card h3 { margin: 0 0 8px; font-size: 17px; }
+    .concept-card p, .practice-card p { margin: 0; }
+    .math-example {
+      display: block;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid #293a5b;
+      border-radius: 9px;
+      background: #080d1f;
+      color: #a5f3fc;
+      font: 16px/1.6 Consolas, monospace;
+      white-space: pre-wrap;
+    }
+    .practice-card { margin-top: 14px; border-color: #405079; }
+    .answer-button {
+      padding: 9px 13px;
+      border: 1px solid #405079;
+      border-radius: 8px;
+      background: #202b48;
+      color: var(--text);
+      font-size: 14px;
+    }
+    .answer-text { margin-top: 10px !important; color: #86efac !important; font-weight: 700; }
+    .video-help.resource-panel { padding: 20px 32px 28px; }
+    .resource-panel h2 { margin: 0 0 5px; font-size: 18px; }
+    .resource-panel > p { margin: 0 0 14px; }
+    .resource-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .resource-links .watch-link { border-color: #34415f; background: #171f35; }
+    .resource-links .watch-link:hover { border-color: var(--blue); background: #1c2943; }
+    a:focus-visible, button:focus-visible {
+      outline: 3px solid #7dd3fc;
+      outline-offset: 3px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: #252042;
+      color: #c4b5fd;
+      font-size: 13px;
+    }
+
+    h1 { margin: 12px 0 8px; line-height: 1.2; }
+    p, li { color: var(--muted); }
+    ul { padding-left: 22px; }
+
+    button {
+      margin-top: 12px;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 10px;
+      background: linear-gradient(100deg, var(--blue), #a78bfa);
+      color: #080b18;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    button:disabled { cursor: default; opacity: .8; }
+    .message { min-height: 24px; }
+    @media (max-width: 600px) {
+      .text-only-lesson .content, .offline-guide { padding: 22px; }
+      .text-only-lesson #topics, .concept-grid { grid-template-columns: 1fr; }
+      .video-help.resource-panel { padding: 18px 22px 24px; }
+      .resource-links { flex-direction: column; }
+      .resource-links .watch-link { text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back-link" href="index.html#video-lessons">← Back to all video lessons</a>
+    <article class="lesson" id="lesson">
+      <div class="video" id="video"></div>
+      <div class="video-help">
+        <p id="videoHelpText">Click the video preview to open this lesson on YouTube. If playback still fails there, check your connection or search for another lesson:</p>
+        <div class="resource-links">
+          <a class="watch-link" id="youtubeLink" target="_blank" rel="noopener noreferrer">▶ Watch this video on YouTube</a>
+          <a class="video-alternate" id="alternateLink" target="_blank" rel="noopener noreferrer">Search for another video</a>
+          <a class="watch-link" id="khanAcademyLink" href="https://www.khanacademy.org/math/linear-algebra" target="_blank" rel="noopener noreferrer" hidden>Study Linear Algebra on Khan Academy</a>
+          <a class="watch-link" id="mitCourseLink" href="https://ocw.mit.edu/courses/18-06-linear-algebra-spring-2010/" target="_blank" rel="noopener noreferrer" hidden>Explore MIT OpenCourseWare</a>
+        </div>
+      </div>
+      <div class="content">
+        <span class="tag" id="category"></span>
+        <h1 id="title"></h1>
+        <p id="description"></p>
+        <h2>What you will learn</h2>
+        <ul id="topics"></ul>
+        <button id="completeButton" type="button" onclick="completeLesson()">Mark lesson as complete</button>
+        <p class="message" id="message" aria-live="polite"></p>
+      </div>
+    </article>
+    <p id="notFound" class="message" hidden>We couldn't find that lesson. Return to the course list and choose a lesson.</p>
+  </main>
+
+  <script>
+    const lessons = {
+      "html-beginner": {
+        category: "Web Development",
+        title: "HTML Beginner Course",
+        embed: "https://www.youtube.com/embed/UB1O30fR-EE",
+        description: "Learn the basics of HTML structure, elements, headings, paragraphs, links, and creating your first webpage.",
+        topics: ["Introduction to HTML", "Headings and paragraphs", "Links and images", "Create your first webpage"]
+      },
+      "css-fundamentals": {
+        category: "Web Development",
+        title: "CSS Fundamentals",
+        embed: "https://www.youtube.com/embed/3JluqTojuME",
+        description: "Understand how styling makes webpages colorful, structured, and responsive for users.",
+        topics: ["Selectors and properties", "Colors and spacing", "Layouts and responsiveness", "Design basics"]
+      },
+      "javascript-intro": {
+        category: "Web Development",
+        title: "JavaScript for Beginners",
+        embed: "https://www.youtube.com/embed/W6NZfCO5SIk",
+        description: "Discover how JavaScript adds interactivity and logic to websites.",
+        topics: ["Variables and functions", "Events and buttons", "Conditions and loops", "Interactive web pages"]
+      },
+      "python-basics": {
+        category: "Programming",
+        title: "Python Basics",
+        embed: "https://www.youtube.com/embed/kqtD5dpn9C8",
+        description: "Start coding with Python using simple explanations and beginner-friendly examples.",
+        topics: ["Print statements", "Variables", "If statements", "Loops and functions"]
+      },
+      "linear-algebra-vectors": {
+        category: "Mathematics",
+        title: "Linear Algebra: Vectors",
+        textOnly: true,
+        description: "An introduction to vectors and the foundations of linear algebra.",
+        topics: ["What vectors represent", "Vector addition", "Scaling vectors", "Linear combinations"]
+      }
+    };
+
+    const storageKey = "codeQuestState";
+    const lessonId = new URLSearchParams(window.location.search).get("id");
+    const lesson = lessons[lessonId];
+    const lessonElement = document.getElementById("lesson");
+
+    if (!lesson) {
+      lessonElement.hidden = true;
+      document.getElementById("notFound").hidden = false;
+    } else {
+      document.title = `${lesson.title} | Code Quest`;
+      document.getElementById("category").textContent = lesson.category;
+      document.getElementById("title").textContent = lesson.title;
+      document.getElementById("description").textContent = lesson.description;
+      document.getElementById("topics").innerHTML =
+        lesson.topics.map(topic => `<li>${topic}</li>`).join("");
+      const videoElement = document.getElementById("video");
+      const youtubeLink = document.getElementById("youtubeLink");
+      const alternateLink = document.getElementById("alternateLink");
+      if (lesson.textOnly) {
+        lessonElement.classList.add("text-only-lesson");
+        videoElement.classList.remove("video");
+        videoElement.classList.add("offline-guide");
+        videoElement.innerHTML = `
+          <span class="guide-eyebrow">Lesson 01 · Core concepts</span>
+          <h2>Vector fundamentals</h2>
+          <p class="guide-intro">A vector represents a quantity with both size and direction. In two dimensions, we write it as an ordered pair: the first value describes horizontal movement, and the second describes vertical movement.</p>
+          <div class="concept-grid">
+            <section class="concept-card">
+              <h3>01. Read a vector</h3>
+              <p>The vector <strong>(3, 2)</strong> means move 3 units right and 2 units up.</p>
+              <code class="math-example">v = (3, 2)</code>
+            </section>
+            <section class="concept-card">
+              <h3>02. Add vectors</h3>
+              <p>Add corresponding components to combine two movements.</p>
+              <code class="math-example">(3, 2) + (1, 4) = (4, 6)</code>
+            </section>
+            <section class="concept-card">
+              <h3>03. Scale a vector</h3>
+              <p>Multiply each component by the same value to scale the vector.</p>
+              <code class="math-example">2 × (3, 2) = (6, 4)</code>
+            </section>
+            <section class="concept-card">
+              <h3>Key idea</h3>
+              <p>Vector operations work component by component. Keep positions aligned when adding or scaling.</p>
+            </section>
+          </div>
+          <section class="practice-card">
+            <h3>Quick practice</h3>
+            <p>Calculate <strong>(2, 5) + (3, 1)</strong>. Add the first components, then the second.</p>
+            <button class="answer-button" type="button" aria-expanded="false" onclick="toggleVectorAnswer(this)">Reveal answer</button>
+            <p class="answer-text" id="vectorAnswer" hidden>(2 + 3, 5 + 1) = (5, 6)</p>
+          </section>`;
+        youtubeLink.hidden = true;
+        alternateLink.hidden = true;
+        document.getElementById("khanAcademyLink").hidden = false;
+        document.getElementById("mitCourseLink").hidden = false;
+        document.querySelector(".video-help").classList.add("resource-panel");
+        document.getElementById("videoHelpText").textContent =
+          "Continue your studies with these free, structured learning resources.";
+      } else {
+        const videoId = lesson.embed.split("/").pop();
+        const youtubeUrl = `https://www.youtube.com/watch?v=${videoId}`;
+        youtubeLink.href = youtubeUrl;
+        alternateLink.href =
+          `https://www.youtube.com/results?search_query=${encodeURIComponent(lesson.title + " beginner tutorial")}`;
+        videoElement.innerHTML =
+          `<a class="video-link" href="${youtubeUrl}" target="_blank" rel="noopener noreferrer" aria-label="Watch ${lesson.title} on YouTube"><img src="https://img.youtube.com/vi/${videoId}/hqdefault.jpg" alt="${lesson.title} video thumbnail"><span>▶ Watch lesson on YouTube</span></a>`;
+      }
+      updateCompletionButton();
+    }
+
+    function toggleVectorAnswer(button) {
+      const answer = document.getElementById("vectorAnswer");
+      const expanded = button.getAttribute("aria-expanded") === "true";
+      button.setAttribute("aria-expanded", String(!expanded));
+      answer.hidden = expanded;
+      button.textContent = expanded ? "Reveal answer" : "Hide answer";
+    }
+
+    function readState() {
+      let saved;
+      try {
+        saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      } catch (error) {
+        console.error("Unable to load saved course progress:", error);
+        throw error;
+      }
+      return {
+        ...saved,
+        xp: Number(saved.xp) || 0,
+        badges: Array.isArray(saved.badges) ? saved.badges : [],
+        watchedVideos: Array.isArray(saved.watchedVideos) ? saved.watchedVideos : []
+      };
+    }
+
+    function updateCompletionButton() {
+      const button = document.getElementById("completeButton");
+      let completed = false;
+      try {
+        completed = readState().watchedVideos.includes(lessonId);
+      } catch (error) {
+        button.disabled = true;
+        document.getElementById("message").textContent =
+          "Unable to load saved progress. Check browser storage and reload this lesson.";
+        return;
+      }
+      button.textContent = completed ? "Lesson completed ✓" : "Mark lesson as complete";
+      button.disabled = completed;
+      document.getElementById("message").textContent =
+        completed ? "This lesson is saved in your course progress." : "";
+    }
+
+    function completeLesson() {
+      try {
+        const state = readState();
+        if (!state.watchedVideos.includes(lessonId)) {
+          state.watchedVideos.push(lessonId);
+          state.xp += 15;
+          if (!state.badges.includes("Video Learner")) state.badges.push("Video Learner");
+          localStorage.setItem(storageKey, JSON.stringify(state));
+        }
+        updateCompletionButton();
+        document.getElementById("message").textContent = "Lesson complete! You earned 15 XP.";
+      } catch (error) {
+        document.getElementById("message").textContent =
+          "We couldn't save your progress. Please enable browser storage and try again.";
+        console.error("Unable to save video lesson progress:", error);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linear Algebra Study Notes | CODE QUEST</title>
+<script>
+document.documentElement.classList.add("auth-pending");
+window.authGuardFallback = window.setTimeout(() => {
+  if (!document.documentElement.classList.contains("auth-pending")) return;
+  document.documentElement.classList.remove("auth-pending");
+  document.body.innerHTML = '<main style="max-width:560px;margin:12vh auto;padding:24px;color:#f4f5ff;font:16px/1.6 Arial,sans-serif"><h1>Sign-in verification could not load</h1><p>Open CODE QUEST on localhost or its deployed HTTPS address, and check your connection to Firebase.</p><a style="color:#38bdf8" href="login.html">Open sign in</a></main>';
+}, 10000);
+</script>
+<style>.auth-pending body { visibility: hidden; }</style>
+<script type="module" src="auth-guard.js"></script>
+<style>
+:root {
+  --bg: #080b18;
+  --panel: #11162a;
+  --panel2: #171d35;
+  --purple: #a855f7;
+  --blue: #38bdf8;
+  --text: #f4f5ff;
+  --muted: #a4acc7;
+  --border: #282f4c;
+  --green: #4ade80;
+  --red: #fb7185;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+button, input, select {
+  font: inherit;
+}
+
+button, a, select {
+  cursor: pointer;
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px max(5%, calc((100% - 1120px) / 2));
+  border-bottom: 1px solid var(--border);
+  background: #0c1020;
+}
+
+.logo {
+  color: var(--text);
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-decoration: none;
+}
+
+.logo span {
+  color: var(--blue);
+}
+
+.back-link {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--blue);
+}
+
+main {
+  width: min(1120px, calc(100% - 36px));
+  margin: 34px auto 70px;
+}
+
+.page-intro {
+  margin-bottom: 22px;
+  padding: 28px;
+  border: 1px solid #34315e;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 85% 15%, #3b1c73 0, transparent 42%),
+    linear-gradient(120deg, #141932, #11152a);
+}
+
+.eyebrow {
+  margin-bottom: 9px;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin-bottom: 10px;
+  font-size: clamp(28px, 5vw, 40px);
+}
+
+.page-intro p,
+.idea-list,
+.example-card p,
+.practice-prompt,
+.privacy-note {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.lesson-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(310px, .85fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.lesson-column {
+  display: grid;
+  gap: 18px;
+}
+
+.panel,
+.example-card {
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.panel h2,
+.example-card h3 {
+  margin-bottom: 12px;
+}
+
+.idea-list {
+  display: grid;
+  gap: 9px;
+  padding-left: 21px;
+}
+
+.examples {
+  display: grid;
+  gap: 12px;
+}
+
+.example-card {
+  padding: 18px;
+  background: #0e1326;
+}
+
+.example-card h3 {
+  color: #ddd6fe;
+  font-size: 17px;
+}
+
+.example-question {
+  margin-bottom: 10px;
+  color: var(--text) !important;
+  font-weight: 700;
+}
+
+.example-card ol {
+  display: grid;
+  gap: 7px;
+  padding-left: 21px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.example-answer {
+  margin-top: 12px;
+  color: var(--green) !important;
+  font-weight: 750;
+}
+
+.practice-panel {
+  position: sticky;
+  top: 16px;
+}
+
+.practice-prompt {
+  margin: 14px 0;
+}
+
+label {
+  display: block;
+  margin: 16px 0 7px;
+  font-weight: 650;
+}
+
+select,
+input[type="file"] {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #3a4261;
+  border-radius: 9px;
+  background: #090d1c;
+  color: var(--text);
+}
+
+input[type="file"] {
+  padding: 9px;
+}
+
+select:focus-visible,
+input:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.photo-preview {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  object-fit: contain;
+}
+
+.photo-preview[hidden],
+.solution[hidden],
+.result[hidden],
+.ocr-progress[hidden] {
+  display: none;
+}
+
+.privacy-note {
+  margin-top: 12px;
+  font-size: 12px;
+}
+
+.action-button {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(100deg, var(--blue), #a78bfa);
+  color: #080b18;
+  font-weight: 800;
+}
+
+.action-button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+.status,
+.result,
+.solution {
+  margin-top: 14px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #0c1020;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.status:empty {
+  display: none;
+}
+
+.ocr-progress {
+  width: 100%;
+  height: 8px;
+  margin-top: 12px;
+  accent-color: var(--blue);
+}
+
+.result.correct {
+  border-color: #166534;
+  color: var(--green);
+}
+
+.result.incorrect {
+  border-color: #7f1d1d;
+  color: var(--red);
+}
+
+.result.uncertain {
+  border-color: #854d0e;
+  color: #fde68a;
+}
+
+.solution {
+  color: var(--text);
+}
+
+.solution h3 {
+  margin-bottom: 8px;
+  color: #ddd6fe;
+}
+
+.solution ol {
+  display: grid;
+  gap: 7px;
+  padding-left: 21px;
+  color: var(--muted);
+}
+
+.not-found {
+  padding: 22px;
+  border: 1px solid #7f1d1d;
+  border-radius: 14px;
+  color: #fecdd3;
+  line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+  .lesson-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .practice-panel {
+    position: static;
+  }
+}
+
+@media (max-width: 520px) {
+  .site-header {
+    padding: 15px 18px;
+  }
+
+  .logo {
+    font-size: 18px;
+  }
+
+  main {
+    width: calc(100% - 28px);
+    margin-top: 20px;
+  }
+
+  .page-intro,
+  .panel {
+    padding: 19px;
+  }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="index%20backup.html#home">CODE <span>QUEST</span></a>
+  <a class="back-link" href="index%20backup.html#linear-algebra">← Linear Algebra Academy</a>
+</header>
+
+<main>
+  <div id="notFound" class="not-found" hidden>
+    This topic could not be found. Return to the
+    <a class="back-link" href="index%20backup.html#linear-algebra">Linear Algebra Academy</a>
+    and choose a topic.
+  </div>
+  <div id="lessonPage" hidden>
+    <header class="page-intro">
+      <p class="eyebrow">Linear Algebra Academy · Study guide</p>
+      <h1 id="topicTitle"></h1>
+      <p id="topicDescription"></p>
+    </header>
+
+    <div class="lesson-layout">
+      <div class="lesson-column">
+        <section class="panel">
+          <h2>Key ideas</h2>
+          <ul id="keyIdeas" class="idea-list"></ul>
+        </section>
+        <section class="panel">
+          <h2>Worked examples</h2>
+          <div id="examples" class="examples"></div>
+        </section>
+      </div>
+
+      <section class="panel practice-panel">
+        <h2>Practice and check your work</h2>
+        <p class="practice-prompt">Choose a problem, solve it on paper, and write your final result clearly on the same page as <strong>Answer: number</strong>.</p>
+
+        <label for="exerciseSelect">Practice problem</label>
+        <select id="exerciseSelect">
+          <option value="">Choose a problem</option>
+        </select>
+        <p id="exercisePrompt" class="practice-prompt" aria-live="polite">Choose a problem to begin.</p>
+
+        <label for="answerPhoto">Scan or upload your handwritten answer</label>
+        <input id="answerPhoto" type="file" accept="image/*" capture="environment" disabled>
+        <img id="photoPreview" class="photo-preview" alt="Preview of your uploaded handwritten solution" hidden>
+
+        <p class="privacy-note">Your photo is processed in this browser and is not sent to CODE QUEST. OCR can misread handwriting, so use a clear, well-lit photo and write “Answer: number” on one line. An internet connection is needed to load the OCR engine.</p>
+
+        <button id="checkAnswer" class="action-button" type="button" disabled>Scan and check answer</button>
+        <progress id="ocrProgress" class="ocr-progress" max="1" value="0" aria-label="Handwriting scan progress" hidden></progress>
+        <p id="scanStatus" class="status" role="status" aria-live="polite"></p>
+        <div id="answerResult" class="result" aria-live="polite" hidden></div>
+        <div id="workedSolution" class="solution" hidden></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" defer></script>
+<script>
+const topicLessons = {
+  vectors: {
+    title: "Vectors",
+    description: "Use magnitude, components, and dot products to solve vector problems.",
+    ideas: [
+      "A vector has magnitude (length) and direction. In 2D, write it as (x, y).",
+      "The magnitude of (x, y) is √(x² + y²).",
+      "Add vectors component by component: (a, b) + (c, d) = (a + c, b + d).",
+      "The dot product is (a, b) · (c, d) = ac + bd."
+    ],
+    examples: [
+      {
+        title: "Example 1 · Find a vector's length",
+        question: "Find the magnitude of v = (3, 4).",
+        steps: ["Use |v| = √(x² + y²).", "Substitute x = 3 and y = 4: √(3² + 4²).", "Calculate √(9 + 16) = √25."],
+        answer: "The magnitude is 5."
+      },
+      {
+        title: "Example 2 · Add two vectors",
+        question: "Find (2, 1) + (3, 4).",
+        steps: ["Add the first components: 2 + 3 = 5.", "Add the second components: 1 + 4 = 5.", "Write the two answers as one vector."],
+        answer: "The sum is (5, 5)."
+      }
+    ],
+    exercises: [
+      { question: "Find the magnitude of (5, 12). Write the number after “Answer:”.", answer: 13, steps: ["Use √(x² + y²).", "Calculate √(5² + 12²) = √(25 + 144).", "Take √169." ] },
+      { question: "Find the dot product (2, 1) · (3, 4). Write the number after “Answer:”.", answer: 10, steps: ["Multiply matching components: 2 × 3 and 1 × 4.", "Add the products: 6 + 4." ] }
+    ]
+  },
+  matrices: {
+    title: "Matrices",
+    description: "Add matrices and multiply rows by columns, one entry at a time.",
+    ideas: [
+      "A matrix is a rectangular arrangement of numbers. Its size is rows × columns.",
+      "Add matrices of the same size by adding matching entries.",
+      "For matrix multiplication, each answer entry is a row-by-column dot product.",
+      "The number of columns in the first matrix must equal the number of rows in the second."
+    ],
+    examples: [
+      {
+        title: "Example 1 · Add matrices",
+        question: "[[1, 2], [3, 4]] + [[4, 3], [2, 1]]",
+        steps: ["Add the top-left entries: 1 + 4 = 5; top-right: 2 + 3 = 5.", "Add the bottom-left entries: 3 + 2 = 5; bottom-right: 4 + 1 = 5.", "Keep the answers in their matching positions."],
+        answer: "The sum is [[5, 5], [5, 5]]."
+      },
+      {
+        title: "Example 2 · Multiply a row by a column",
+        question: "Find the top-left entry of [[1, 2], [0, 1]] × [[3, 1], [2, 4]].",
+        steps: ["Take the first row of the first matrix: (1, 2).", "Take the first column of the second matrix: (3, 2).", "Multiply matching entries and add: 1 × 3 + 2 × 2 = 7."],
+        answer: "The top-left entry is 7."
+      }
+    ],
+    exercises: [
+      { question: "Find the bottom-right entry of [[1, 2], [3, 4]] + [[4, 3], [2, 1]]. Write the number after “Answer:”.", answer: 5, steps: ["The bottom-right entries are 4 and 1.", "Add them: 4 + 1." ] },
+      { question: "Find the top-left entry of [[1, 2], [0, 1]] × [[3, 1], [2, 4]]. Write the number after “Answer:”.", answer: 7, steps: ["Use the first row (1, 2) and first column (3, 2).", "Calculate 1 × 3 + 2 × 2." ] }
+    ]
+  },
+  systems: {
+    title: "Systems of Linear Equations",
+    description: "Solve two equations together by eliminating a variable.",
+    ideas: [
+      "A solution is a value for each variable that makes every equation true.",
+      "In elimination, add or subtract equations to cancel one variable.",
+      "Substitute the value you find back into an original equation.",
+      "Always check the final pair in both original equations."
+    ],
+    examples: [
+      {
+        title: "Example 1 · Eliminate y",
+        question: "Solve 2x + y = 7 and x − y = 2.",
+        steps: ["Add the equations: (2x + y) + (x − y) = 7 + 2.", "The y terms cancel, so 3x = 9 and x = 3.", "Substitute x = 3 into x − y = 2: 3 − y = 2, so y = 1."],
+        answer: "The solution is (x, y) = (3, 1)."
+      },
+      {
+        title: "Example 2 · Substitute",
+        question: "Solve x + y = 8 and x − y = 2.",
+        steps: ["Add both equations to cancel y: 2x = 10.", "Divide by 2 to get x = 5.", "Put x = 5 into x + y = 8, giving y = 3."],
+        answer: "The solution is (x, y) = (5, 3)."
+      }
+    ],
+    exercises: [
+      { question: "Solve x + y = 9 and x − y = 3. Find x. Write the number after “Answer:”.", answer: 6, steps: ["Add the equations to cancel y: 2x = 12.", "Divide both sides by 2." ] },
+      { question: "Solve 2x + y = 11 and x − y = 1. Find x. Write the number after “Answer:”.", answer: 4, steps: ["Add the equations: 3x = 12.", "Divide by 3." ] }
+    ]
+  },
+  determinants: {
+    title: "Determinants",
+    description: "Calculate 2 × 2 determinants and use them to recognize invertible matrices.",
+    ideas: [
+      "For [[a, b], [c, d]], the determinant is ad − bc.",
+      "Multiply the main diagonal (top-left to bottom-right).",
+      "Subtract the product of the other diagonal.",
+      "A nonzero determinant means the matrix is invertible; zero means it is singular."
+    ],
+    examples: [
+      {
+        title: "Example 1 · Calculate a determinant",
+        question: "Find the determinant of [[3, 2], [1, 4]].",
+        steps: ["Multiply the main diagonal: 3 × 4 = 12.", "Multiply the other diagonal: 2 × 1 = 2.", "Subtract: 12 − 2 = 10."],
+        answer: "The determinant is 10, so the matrix is invertible."
+      },
+      {
+        title: "Example 2 · Detect a singular matrix",
+        question: "Find the determinant of [[1, 2], [2, 4]].",
+        steps: ["Multiply the main diagonal: 1 × 4 = 4.", "Multiply the other diagonal: 2 × 2 = 4.", "Subtract: 4 − 4 = 0."],
+        answer: "The determinant is 0, so the matrix is singular."
+      }
+    ],
+    exercises: [
+      { question: "Find the determinant of [[2, 1], [1, 5]]. Write the number after “Answer:”.", answer: 9, steps: ["Multiply the main diagonal: 2 × 5 = 10.", "Multiply the other diagonal: 1 × 1 = 1.", "Subtract: 10 − 1." ] },
+      { question: "Find the determinant of [[3, 0], [0, 2]]. Write the number after “Answer:”.", answer: 6, steps: ["Multiply the main diagonal: 3 × 2.", "The other diagonal is 0 × 0 = 0; subtract it." ] }
+    ]
+  },
+  "vector-spaces": {
+    title: "Vector Spaces",
+    description: "Understand span, independence, basis, and dimension with small examples.",
+    ideas: [
+      "A span contains every vector you can make from linear combinations of given vectors.",
+      "Vectors are independent when none can be built from the others.",
+      "A basis is an independent set that spans the whole space.",
+      "The dimension is the number of vectors in a basis."
+    ],
+    examples: [
+      {
+        title: "Example 1 · A basis for the plane",
+        question: "What is the dimension of R²?",
+        steps: ["The standard basis vectors are (1, 0) and (0, 1).", "Neither vector is a multiple of the other, so they are independent.", "Together they span every point in the plane; count the basis vectors."],
+        answer: "The dimension of R² is 2."
+      },
+      {
+        title: "Example 2 · Spot dependent vectors",
+        question: "Are (1, 2) and (2, 4) independent?",
+        steps: ["Compare the vectors: multiplying (1, 2) by 2 gives (2, 4).", "One vector is a multiple of the other.", "Therefore, one adds no new direction."],
+        answer: "They are dependent."
+      }
+    ],
+    exercises: [
+      { question: "What is the dimension of R³? Write the number after “Answer:”.", answer: 3, steps: ["The standard basis of R³ is (1, 0, 0), (0, 1, 0), and (0, 0, 1).", "Count the basis vectors." ] },
+      { question: "What is the maximum number of independent vectors in R²? Write the number after “Answer:”.", answer: 2, steps: ["A basis for R² contains two independent directions.", "No set of more than two vectors in R² can remain independent." ] }
+    ]
+  },
+  transformations: {
+    title: "Linear Transformations",
+    description: "Apply a transformation to a vector and check how linearity works.",
+    ideas: [
+      "A linear transformation maps input vectors to output vectors.",
+      "It preserves addition: T(u + v) = T(u) + T(v).",
+      "It preserves scaling: T(cu) = cT(u).",
+      "A matrix can represent a linear transformation."
+    ],
+    examples: [
+      {
+        title: "Example 1 · Apply a transformation",
+        question: "For T(x, y) = (2x, 3y), find T(2, −1).",
+        steps: ["Replace x with 2 and y with −1.", "Calculate the first component: 2 × 2 = 4.", "Calculate the second component: 3 × (−1) = −3."],
+        answer: "T(2, −1) = (4, −3)."
+      },
+      {
+        title: "Example 2 · Check addition",
+        question: "For T(x, y) = (x + y, y), compare T((1, 0) + (0, 2)) with T(1, 0) + T(0, 2).",
+        steps: ["Add inputs: (1, 0) + (0, 2) = (1, 2); then T(1, 2) = (3, 2).", "Separately, T(1, 0) = (1, 0) and T(0, 2) = (2, 2).", "Add outputs: (1, 0) + (2, 2) = (3, 2)."],
+        answer: "Both results are (3, 2), so addition is preserved."
+      }
+    ],
+    exercises: [
+      { question: "For T(x, y) = (4x, −y), find the first component of T(3, 2). Write the number after “Answer:”.", answer: 12, steps: ["The first component is 4x.", "Substitute x = 3: 4 × 3." ] },
+      { question: "For T(x, y) = (x + 2y, 3y), find the second component of T(1, 2). Write the number after “Answer:”.", answer: 6, steps: ["The second component is 3y.", "Substitute y = 2: 3 × 2." ] }
+    ]
+  },
+  eigenvalues: {
+    title: "Eigenvalues & Eigenvectors",
+    description: "Find eigenvalues of diagonal matrices and understand the equation Av = λv.",
+    ideas: [
+      "An eigenvector is a nonzero vector whose direction does not change under a matrix.",
+      "The eigenvalue λ tells how much that eigenvector is scaled: Av = λv.",
+      "For a diagonal matrix, its diagonal entries are its eigenvalues.",
+      "For a general matrix, solve det(A − λI) = 0 to find eigenvalues."
+    ],
+    examples: [
+      {
+        title: "Example 1 · Read a diagonal matrix",
+        question: "Find the eigenvalues of [[4, 0], [0, 2]].",
+        steps: ["This matrix is diagonal, so read its diagonal entries.", "The first standard direction is scaled by 4.", "The second standard direction is scaled by 2."],
+        answer: "The eigenvalues are 4 and 2."
+      },
+      {
+        title: "Example 2 · Verify an eigenvector",
+        question: "For A = [[3, 0], [0, 1]], check v = (1, 0).",
+        steps: ["Multiply A by v: [[3, 0], [0, 1]](1, 0) = (3, 0).", "Notice that (3, 0) = 3(1, 0).", "Compare with Av = λv."],
+        answer: "v is an eigenvector with eigenvalue 3."
+      }
+    ],
+    exercises: [
+      { question: "What is the largest eigenvalue of [[7, 0], [0, 2]]? Write the number after “Answer:”.", answer: 7, steps: ["The matrix is diagonal, so its eigenvalues are 7 and 2.", "Choose the larger value." ] },
+      { question: "What is the smaller eigenvalue of [[5, 0], [0, 1]]? Write the number after “Answer:”.", answer: 1, steps: ["The matrix is diagonal, so its eigenvalues are 5 and 1.", "Choose the smaller value." ] }
+    ]
+  }
+};
+
+const topicKey = new URLSearchParams(window.location.search).get("topic");
+const topic = Object.prototype.hasOwnProperty.call(topicLessons, topicKey)
+  ? topicLessons[topicKey]
+  : null;
+const lessonPage = document.getElementById("lessonPage");
+const notFound = document.getElementById("notFound");
+const exerciseSelect = document.getElementById("exerciseSelect");
+const answerPhoto = document.getElementById("answerPhoto");
+const photoPreview = document.getElementById("photoPreview");
+const checkAnswerButton = document.getElementById("checkAnswer");
+const scanStatus = document.getElementById("scanStatus");
+const answerResult = document.getElementById("answerResult");
+const workedSolution = document.getElementById("workedSolution");
+const ocrProgress = document.getElementById("ocrProgress");
+let selectedPhoto = null;
+let photoUrl = null;
+let isRecognizing = false;
+
+function appendListItem(list, text) {
+  const item = document.createElement("li");
+  item.textContent = text;
+  list.appendChild(item);
+}
+
+function renderLesson() {
+  if (!topic) {
+    notFound.hidden = false;
+    document.title = "Topic Not Found | CODE QUEST";
+    return;
+  }
+
+  lessonPage.hidden = false;
+  document.title = `${topic.title} Study Notes | CODE QUEST`;
+  document.getElementById("topicTitle").textContent = topic.title;
+  document.getElementById("topicDescription").textContent = topic.description;
+
+  const keyIdeas = document.getElementById("keyIdeas");
+  topic.ideas.forEach(idea => appendListItem(keyIdeas, idea));
+
+  const examples = document.getElementById("examples");
+  topic.examples.forEach(example => {
+    const card = document.createElement("article");
+    card.className = "example-card";
+    const heading = document.createElement("h3");
+    heading.textContent = example.title;
+    const question = document.createElement("p");
+    question.className = "example-question";
+    question.textContent = example.question;
+    const steps = document.createElement("ol");
+    example.steps.forEach(step => appendListItem(steps, step));
+    const answer = document.createElement("p");
+    answer.className = "example-answer";
+    answer.textContent = example.answer;
+    card.append(heading, question, steps, answer);
+    examples.appendChild(card);
+  });
+
+  topic.exercises.forEach((exercise, index) => {
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = `Problem ${index + 1}`;
+    exerciseSelect.appendChild(option);
+  });
+}
+
+function clearResult() {
+  answerResult.hidden = true;
+  answerResult.className = "result";
+  answerResult.textContent = "";
+  workedSolution.hidden = true;
+  workedSolution.replaceChildren();
+}
+
+function showWorkedSolution(exercise) {
+  workedSolution.replaceChildren();
+  const heading = document.createElement("h3");
+  heading.textContent = "Worked solution";
+  const steps = document.createElement("ol");
+  exercise.steps.forEach(step => appendListItem(steps, step));
+  const answer = document.createElement("p");
+  answer.className = "example-answer";
+  answer.textContent = `Answer: ${exercise.answer}`;
+  workedSolution.append(heading, steps, answer);
+  workedSolution.hidden = false;
+}
+
+function selectExercise() {
+  selectedPhoto = null;
+  answerPhoto.value = "";
+  scanStatus.textContent = "";
+  photoPreview.hidden = true;
+  if (photoUrl) URL.revokeObjectURL(photoUrl);
+  photoUrl = null;
+  checkAnswerButton.disabled = true;
+  clearResult();
+
+  const index = exerciseSelect.value;
+  document.getElementById("exercisePrompt").textContent = index === ""
+    ? "Choose a problem to begin."
+    : topic.exercises[Number(index)].question;
+  answerPhoto.disabled = index === "" || isRecognizing;
+}
+
+answerPhoto.addEventListener("change", () => {
+  selectedPhoto = answerPhoto.files && answerPhoto.files[0] ? answerPhoto.files[0] : null;
+  clearResult();
+
+  if (photoUrl) URL.revokeObjectURL(photoUrl);
+  photoUrl = null;
+  photoPreview.hidden = true;
+
+  if (!selectedPhoto) {
+    checkAnswerButton.disabled = true;
+    return;
+  }
+  if (!selectedPhoto.type.startsWith("image/")) {
+    scanStatus.textContent = "Please choose an image file of your handwritten work.";
+    answerPhoto.value = "";
+    selectedPhoto = null;
+    checkAnswerButton.disabled = true;
+    return;
+  }
+  if (selectedPhoto.size > 10 * 1024 * 1024) {
+    scanStatus.textContent = "That image is larger than 10 MB. Choose a smaller photo and try again.";
+    answerPhoto.value = "";
+    selectedPhoto = null;
+    checkAnswerButton.disabled = true;
+    return;
+  }
+
+  scanStatus.textContent = "";
+  photoUrl = URL.createObjectURL(selectedPhoto);
+  photoPreview.src = photoUrl;
+  photoPreview.hidden = false;
+  checkAnswerButton.disabled = exerciseSelect.value === "" || isRecognizing;
+});
+
+function extractWrittenAnswer(text) {
+  const normalized = text.replace(/[−–]/g, "-");
+  const match = normalized.match(/\b(?:answer|ans|result)\s*(?::|=|is)?\s*(-?\d+(?:\.\d+)?)/i);
+  return match ? Number(match[1]) : null;
+}
+
+function displayResult(exercise, result, confidence, recognizedText) {
+  answerResult.hidden = false;
+  const detected = result === null
+    ? "I could not find a clearly labelled final answer."
+    : `I read your final answer as ${result}.`;
+
+  answerResult.className = "result";
+  if (confidence < 45 || result === null) {
+    answerResult.classList.add("uncertain");
+    answerResult.append(document.createTextNode(
+      `${detected} OCR confidence: ${Math.round(confidence)}%. Retake a clearer photo and write “Answer: number” on one line.`
+    ));
+  } else if (Math.abs(result - exercise.answer) < 1e-9) {
+    answerResult.classList.add("correct");
+    answerResult.append(document.createTextNode(
+      `Correct! I read ${result} as your answer. OCR confidence: ${Math.round(confidence)}%.`
+    ));
+  } else {
+    answerResult.classList.add("incorrect");
+    answerResult.append(document.createTextNode(
+      `Not correct. I read ${result} as your answer. OCR confidence: ${Math.round(confidence)}%. Review your work or open the worked solution.`
+    ));
+  }
+
+  const recognized = document.createElement("details");
+  recognized.style.marginTop = "10px";
+  const summary = document.createElement("summary");
+  summary.textContent = "Review text read from the photo";
+  summary.style.cursor = "pointer";
+  const transcript = document.createElement("pre");
+  transcript.textContent = recognizedText.trim() || "(No text detected.)";
+  transcript.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px;font:inherit;color:inherit";
+  recognized.append(summary, transcript);
+  answerResult.appendChild(recognized);
+
+  const solutionButton = document.createElement("button");
+  solutionButton.type = "button";
+  solutionButton.className = "action-button";
+  solutionButton.textContent = "Show worked solution";
+  solutionButton.onclick = () => showWorkedSolution(exercise);
+  workedSolution.hidden = true;
+  answerResult.appendChild(solutionButton);
+}
+
+checkAnswerButton.addEventListener("click", async () => {
+  if (!selectedPhoto || exerciseSelect.value === "" || isRecognizing) {
+    return;
+  }
+  if (!window.Tesseract || typeof window.Tesseract.recognize !== "function") {
+    scanStatus.textContent = "The handwriting reader could not load. Check your internet connection, refresh this page, and try again.";
+    return;
+  }
+
+  const exercise = topic.exercises[Number(exerciseSelect.value)];
+  isRecognizing = true;
+  checkAnswerButton.disabled = true;
+  exerciseSelect.disabled = true;
+  answerPhoto.disabled = true;
+  ocrProgress.hidden = false;
+  ocrProgress.value = 0;
+  clearResult();
+  scanStatus.textContent = "Preparing the handwriting reader…";
+
+  try {
+    const result = await window.Tesseract.recognize(selectedPhoto, "eng", {
+      logger: message => {
+        if (message.status === "recognizing text") {
+          ocrProgress.value = message.progress || 0;
+          scanStatus.textContent = `Reading your work… ${Math.round((message.progress || 0) * 100)}%`;
+        } else if (message.status === "loading language traineddata") {
+          scanStatus.textContent = "Loading the English handwriting reader…";
+        }
+      }
+    });
+
+    const finalAnswer = extractWrittenAnswer(result.data.text);
+    displayResult(exercise, finalAnswer, result.data.confidence || 0, result.data.text);
+    scanStatus.textContent = "Scan complete. Check the recognized text below; handwriting recognition can make mistakes.";
+  } catch (error) {
+    console.error("Could not scan the uploaded answer.", error);
+    scanStatus.textContent = "The photo could not be scanned. Check that the image is clear and that the browser can load the OCR engine, then try again.";
+  } finally {
+    isRecognizing = false;
+    checkAnswerButton.disabled = !selectedPhoto;
+    exerciseSelect.disabled = false;
+    answerPhoto.disabled = false;
+    ocrProgress.hidden = true;
+  }
+});
+
+exerciseSelect.addEventListener("change", selectExercise);
+renderLesson();
+window.addEventListener("load", () => {
+  if (topic && (!window.Tesseract || typeof window.Tesseract.recognize !== "function")) {
+    scanStatus.textContent = "The handwriting reader could not load. Check your internet connection before scanning an answer.";
+  }
+});
+window.addEventListener("beforeunload", () => {
+  if (photoUrl) URL.revokeObjectURL(photoUrl);
+});
+</script>
+</body>
+</html>
